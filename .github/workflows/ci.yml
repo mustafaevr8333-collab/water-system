@@ -1,0 +1,25 @@
+name: Build and verify water-system
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+permissions:
+  contents: read
+jobs:
+  compose-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/init-env.sh
+      - name: Build and start two order replicas
+        run: docker compose up --build -d --wait --scale water-orders=2
+      - name: Check HTTP, Redis, notification, gateway and PostgreSQL volume
+        run: CHECK_REPLICAS=1 CHECK_PERSISTENCE=1 REPLICAS=2 bash scripts/check.sh
+      - name: Container state on failure
+        if: failure()
+        run: docker compose ps -a
+      - name: Shut down
+        if: always()
+        run: docker compose down
