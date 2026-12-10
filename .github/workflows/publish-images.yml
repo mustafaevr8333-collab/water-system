@@ -16,10 +16,16 @@ jobs:
       DOCKERHUB_USER: ${{ inputs.namespace }}
     steps:
       - uses: actions/checkout@v4
-      - name: Validate namespace
+      - name: Validate Docker Hub settings
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           if [[ ! "$DOCKERHUB_USER" =~ ^[a-z0-9][a-z0-9._-]{1,39}$ ]]; then
             echo 'Invalid Docker Hub namespace' >&2
+            exit 1
+          fi
+          if [[ ! "$DOCKERHUB_TOKEN" =~ ^dckr_pat_[a-zA-Z0-9_-]+$ ]]; then
+            echo 'DOCKERHUB_TOKEN must contain only the full Docker Hub personal access token, without spaces or a login command.' >&2
             exit 1
           fi
       - name: Sign in to Docker Hub
@@ -27,7 +33,9 @@ jobs:
         with:
           username: ${{ inputs.namespace }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - run: bash scripts/init-env.sh
+      - name: Initialize Compose environment
+        id: init-env
+        run: bash scripts/init-env.sh
       - name: Build and publish the three 1.0 images
         run: bash scripts/publish-images.sh
       - name: Verify the registry distribution
@@ -36,5 +44,5 @@ jobs:
           docker compose -f docker-compose.yml -f docker-compose.registry.yml up --no-build -d --wait
           bash scripts/check.sh
       - name: Shut down
-        if: always()
+        if: always() && steps.init-env.outcome == 'success'
         run: docker compose -f docker-compose.yml -f docker-compose.registry.yml down
