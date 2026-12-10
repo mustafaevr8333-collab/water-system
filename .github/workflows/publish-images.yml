@@ -1,0 +1,40 @@
+name: Publish Docker Hub images
+on:
+  workflow_dispatch:
+    inputs:
+      namespace:
+        description: Docker Hub username
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOCKERHUB_USER: ${{ inputs.namespace }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate namespace
+        run: |
+          if [[ ! "$DOCKERHUB_USER" =~ ^[a-z0-9][a-z0-9._-]{1,39}$ ]]; then
+            echo 'Invalid Docker Hub namespace' >&2
+            exit 1
+          fi
+      - name: Sign in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ inputs.namespace }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - run: bash scripts/init-env.sh
+      - name: Build and publish the three 1.0 images
+        run: bash scripts/publish-images.sh
+      - name: Verify the registry distribution
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.registry.yml pull
+          docker compose -f docker-compose.yml -f docker-compose.registry.yml up --no-build -d --wait
+          bash scripts/check.sh
+      - name: Shut down
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.registry.yml down

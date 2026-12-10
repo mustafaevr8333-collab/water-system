@@ -38,8 +38,13 @@ docker compose -f docker-compose.yml -f docker-compose.registry.yml pull
 docker compose -f docker-compose.yml -f docker-compose.registry.yml up --no-build -d --wait
 ```
 
+Для публикации через GitHub Actions предусмотрен ручной процесс **Publish Docker Hub images**. Он принимает имя пользователя Docker Hub, использует секрет репозитория `DOCKERHUB_TOKEN` и проверяет, что стек запускается из опубликованных образов. Токен хранится только в настройках секретов GitHub.
+
 ## Архитектура и портфолио
 
 - [Модель C4 и путь запроса](docs/architecture.md)
 - [Чек-лист безопасности](docs/security.md)
-- [Паспорт проекта и презентация](portfolio/)
+- Паспорт проекта [DOCX](portfolio/passport.docx) и [PDF](portfolio/passport.pdf)
+- Презентация для защиты [PPTX](portfolio/defense.pptx) и [PDF](portfolio/defense.pdf)
+- [Отчёт о проверке](portfolio/verification.pdf)
+- [Успешная интеграционная проверка](https://github.com/mustafaevr8333-collab/water-system/actions/runs/48553545328)
