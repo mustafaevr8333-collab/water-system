@@ -1,0 +1,7 @@
+services:
+  subscribers:
+    image: ${DOCKERHUB_USER:?Set DOCKERHUB_USER in .env}/water-subscribers:1.0
+  water-orders:
+    image: ${DOCKERHUB_USER:?Set DOCKERHUB_USER in .env}/water-water-orders:1.0
+  notify:
+    image: ${DOCKERHUB_USER:?Set DOCKERHUB_USER in .env}/water-notify:1.0
